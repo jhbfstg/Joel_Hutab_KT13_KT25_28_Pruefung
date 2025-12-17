@@ -1,0 +1,132 @@
+@page "/stundenplan/edit/{Id:int}"
+@using BztStundenplanApp.Data
+@using BztStundenplanApp.Models
+@using Microsoft.EntityFrameworkCore
+@inject BztStundenplanContext Db
+@inject NavigationManager Navigation
+
+<PageTitle>Stundenplan - Bearbeiten</PageTitle>
+
+<h3>Stundenplaneintrag bearbeiten</h3>
+
+@if (entry == null)
+{
+    <p>Lade Daten...</p>
+}
+else
+{
+    <EditForm Model="@entry" OnValidSubmit="@HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Klasse *</label>
+            <InputSelect @bind-Value="entry.KlasseId" class="form-select">
+                <option value="0">-- Bitte wählen --</option>
+                @foreach (var klasse in klassen)
+                {
+                    <option value="@klasse.KlasseId">@klasse.Code</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="@(() => entry.KlasseId)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Lehrer *</label>
+            <InputSelect @bind-Value="entry.LehrerId" class="form-select">
+                <option value="0">-- Bitte wählen --</option>
+                @foreach (var lehrerItem in lehrer)
+                {
+                    <option value="@lehrerItem.LehrerId">@lehrerItem.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="@(() => entry.LehrerId)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Zimmer *</label>
+            <InputSelect @bind-Value="entry.ZimmerId" class="form-select">
+                <option value="0">-- Bitte wählen --</option>
+                @foreach (var zimmerItem in zimmer)
+                {
+                    <option value="@zimmerItem.ZimmerId">@zimmerItem.Bezeichnung</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="@(() => entry.ZimmerId)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Datum *</label>
+            <InputDate @bind-Value="datumDateTime" class="form-control" />
+            <ValidationMessage For="@(() => entry.Datum)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Uhrzeit * (HH:mm)</label>
+            <InputText @bind-Value="uhrzeitString" class="form-control" placeholder="HH:mm" />
+            <ValidationMessage For="@(() => entry.Uhrzeit)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Aufgabenstellung</label>
+            <InputTextArea @bind-Value="entry.Aufgabenstellung" class="form-control" rows="3" />
+        </div>
+
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">Speichern</button>
+            <a href="/stundenplan" class="btn btn-secondary">Abbrechen</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Stundenplaneintrag? entry;
+    private DateTime datumDateTime = DateTime.Today;
+    private string uhrzeitString = "00:00";
+    private List<Klasse> klassen = new();
+    private List<Lehrer> lehrer = new();
+    private List<Zimmer> zimmer = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Db.Klasses.AsNoTracking().ToListAsync();
+        lehrer = await Db.Lehrers.AsNoTracking().ToListAsync();
+        zimmer = await Db.Zimmers.AsNoTracking().ToListAsync();
+
+        entry = await Db.Stundenplaneintrags.FindAsync(Id);
+        
+        if (entry == null)
+        {
+            Navigation.NavigateTo("/stundenplan");
+        }
+        else
+        {
+            datumDateTime = entry.Datum.ToDateTime(TimeOnly.MinValue);
+            uhrzeitString = entry.Uhrzeit.ToString("HH:mm");
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (entry != null)
+        {
+            entry.Datum = DateOnly.FromDateTime(datumDateTime);
+            
+            if (TimeOnly.TryParse(uhrzeitString, out var timeOnly))
+            {
+                entry.Uhrzeit = timeOnly;
+            }
+
+            if (entry.KlasseId > 0 && entry.LehrerId > 0 && entry.ZimmerId > 0)
+            {
+                Db.Stundenplaneintrags.Update(entry);
+                await Db.SaveChangesAsync();
+                Navigation.NavigateTo("/stundenplan");
+            }
+        }
+    }
+}
+

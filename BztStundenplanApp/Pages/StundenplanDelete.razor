@@ -1,0 +1,85 @@
+@page "/stundenplan/delete/{Id:int}"
+@using BztStundenplanApp.Data
+@using BztStundenplanApp.Models
+@using Microsoft.EntityFrameworkCore
+@inject BztStundenplanContext Db
+@inject NavigationManager Navigation
+
+<PageTitle>Stundenplan - Löschen</PageTitle>
+
+<h3>Stundenplaneintrag löschen</h3>
+
+@if (entry == null)
+{
+    <p>Lade Daten...</p>
+}
+else
+{
+    <div class="alert alert-warning">
+        <p>Möchten Sie diesen Eintrag wirklich löschen?</p>
+    </div>
+
+    <table class="table">
+        <tr>
+            <th>Klasse:</th>
+            <td>@entry.Klasse?.Code</td>
+        </tr>
+        <tr>
+            <th>Datum:</th>
+            <td>@entry.Datum.ToString("dd.MM.yyyy")</td>
+        </tr>
+        <tr>
+            <th>Uhrzeit:</th>
+            <td>@entry.Uhrzeit.ToString("HH:mm")</td>
+        </tr>
+        <tr>
+            <th>Lehrer:</th>
+            <td>@entry.Lehrer?.Name</td>
+        </tr>
+        <tr>
+            <th>Zimmer:</th>
+            <td>@entry.Zimmer?.Bezeichnung</td>
+        </tr>
+        <tr>
+            <th>Aufgabenstellung:</th>
+            <td>@entry.Aufgabenstellung</td>
+        </tr>
+    </table>
+
+    <div class="mb-3">
+        <button class="btn btn-danger" @onclick="HandleDelete">Löschen bestätigen</button>
+        <a href="/stundenplan" class="btn btn-secondary">Abbrechen</a>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Stundenplaneintrag? entry;
+
+    protected override async Task OnInitializedAsync()
+    {
+        entry = await Db.Stundenplaneintrags
+            .Include(x => x.Klasse)
+            .Include(x => x.Lehrer)
+            .Include(x => x.Zimmer)
+            .FirstOrDefaultAsync(e => e.StundenplaneintragId == Id);
+
+        if (entry == null)
+        {
+            Navigation.NavigateTo("/stundenplan");
+        }
+    }
+
+    private async Task HandleDelete()
+    {
+        if (entry != null)
+        {
+            Db.Stundenplaneintrags.Remove(entry);
+            await Db.SaveChangesAsync();
+            Navigation.NavigateTo("/stundenplan");
+        }
+    }
+}
+

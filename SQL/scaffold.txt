@@ -1,0 +1,2 @@
+dotnet ef dbcontext scaffold "Server=localhost;Database=BztStundenplan;Trusted_Connection=True;TrustServerCertificate=True;" Microsoft.EntityFrameworkCore.SqlServer --output-dir Models --context-dir Data --context BztStundenplanContext --use-database-names --data-annotations --force
+

@@ -1,0 +1,78 @@
+html, body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHZpZXdCb3g9IjAgMCA1NiA0OSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEzLjA5MDkgMTguODc1QzEzLjA5MDkgMTUuNzE4OCAxNS41NzM0IDEzLjI1IDguNjgxODIgMTMuMjVDNS41MjU2OCAxMy4yNSAzLjA1NDU1IDE1LjcxODggMy4wNTQ1NSAxOC44NzVWNDAuMzc1QzMuMDU0NTUgNDMuNTMxMiA1LjUyNTY4IDQ2IDguNjgxODIgNDZINDcuMzE4MkM1MC40NzQ0IDQ2IDUyLjk0NTUgNDMuNTMxMiA1Mi45NDU1IDQwLjM3NVYxOC44NzVDNTIuOTQ1NSAxNS43MTg4IDUwLjQ3NDQgMTMuMjUgNDcuMzE4MiAxMy4yNUg0MC44MTgyIiBzdHJva2U9IiNGRjUxNUIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0zMiA2VjEzLjI1SDQwLjgxODIiIHN0cm9rZT0iI0ZGNTE1QiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTI4IDI4SDI4LjAxODIiIHN0cm9rZT0iI0ZGNTE1QiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTI4IDM2SDI4LjAxODIiIHN0cm9rZT0iI0ZGNTE1QiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+) no-repeat 1rem/1.4rem, #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred."
+    }
+
+.loading-progress {
+    position: relative;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    margin: 20vh auto 1rem auto;
+}
+
+    .loading-progress circle {
+        fill: none;
+        stroke: #e0e0e0;
+        stroke-width: 0.6rem;
+        transform-origin: 50% 50%;
+        transform: rotate(-90deg);
+    }
+
+        .loading-progress circle:last-child {
+            stroke: #1b6ec2;
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            animation: loading-progress 1s ease-in-out infinite;
+        }
+
+.loading-progress-text {
+    position: relative;
+    text-align: center;
+    font-weight: bold;
+    top: -90px;
+}
+
+    .loading-progress-text:after {
+        content: var(--blazor-load-percentage-text, "Loading");
+    }
+
+@keyframes loading-progress {
+    0% {
+        stroke-dasharray: 0% 314.159%, 0% 314.159%;
+    }
+    50% {
+        stroke-dasharray: 185% 129.159%, 0% 314.159%;
+    }
+    100% {
+        stroke-dasharray: 185% 129.159%, 0% 314.159%;
+    }
+}
+

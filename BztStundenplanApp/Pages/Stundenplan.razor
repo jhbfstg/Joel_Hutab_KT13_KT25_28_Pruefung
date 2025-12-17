@@ -1,0 +1,69 @@
+@page "/stundenplan"
+@using BztStundenplanApp.Data
+@using BztStundenplanApp.Models
+@using Microsoft.EntityFrameworkCore
+@inject BztStundenplanContext Db
+@inject NavigationManager Navigation
+
+<PageTitle>Stundenplan - Übersicht</PageTitle>
+
+<h3>Stundenplan Übersicht</h3>
+
+<a href="/stundenplan/create" class="btn btn-primary mb-3">Neuer Eintrag</a>
+
+@if (entries == null)
+{
+    <p>Lade Daten...</p>
+}
+else if (!entries.Any())
+{
+    <p>Keine Einträge vorhanden.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Klasse</th>
+                <th>Datum</th>
+                <th>Uhrzeit</th>
+                <th>Lehrer</th>
+                <th>Zimmer</th>
+                <th>Aufgabenstellung</th>
+                <th>Aktionen</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in entries)
+            {
+                <tr>
+                    <td>@entry.Klasse?.Code</td>
+                    <td>@entry.Datum.ToString("dd.MM.yyyy")</td>
+                    <td>@entry.Uhrzeit.ToString("HH:mm")</td>
+                    <td>@entry.Lehrer?.Name</td>
+                    <td>@entry.Zimmer?.Bezeichnung</td>
+                    <td>@entry.Aufgabenstellung</td>
+                    <td>
+                        <a href="/stundenplan/edit/@entry.StundenplaneintragId" class="btn btn-sm btn-secondary">Bearbeiten</a>
+                        <a href="/stundenplan/delete/@entry.StundenplaneintragId" class="btn btn-sm btn-danger">Löschen</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Stundenplaneintrag>? entries;
+
+    protected override async Task OnInitializedAsync()
+    {
+        entries = await Db.Stundenplaneintrags
+            .Include(x => x.Klasse)
+            .Include(x => x.Lehrer)
+            .Include(x => x.Zimmer)
+            .AsNoTracking()
+            .ToListAsync();
+    }
+}
+
